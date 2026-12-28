@@ -12,7 +12,7 @@ cd NNDLcbp
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-workspace.ps1
 ```
 
-Use `-DesktopOnly` for the exported model and desktop sample assets, or `-AssetsOnly` to skip installing dependencies. Use `-Source C:\path\to\release-assets` to restore from matching archives copied from another PC. `-OpenVinoCache` also copies the compiled runtime cache for compatible hardware. Verified archives are kept under `.workspace-restore` for reuse and can be removed after restoration.
+Use `-DesktopOnly` for the exported model and MVTec AD data used by the desktop sample picker, or `-AssetsOnly` to skip installing dependencies. Use `-Source C:\path\to\release-assets` to restore from matching archives copied from another PC. `-OpenVinoCache` also copies the compiled runtime cache for compatible hardware. Verified archives are kept under `.workspace-restore` for reuse and can be removed after restoration.
 
 The restore never runs preparation, feature extraction, training, or final evaluation. It restores files at their existing paths and stops if an existing file differs from the snapshot. Cache hits still require the expected model, inputs, batch, backend, and runtime versions. A different device can require OpenVINO compilation. The station database is local to each user's PC.
 

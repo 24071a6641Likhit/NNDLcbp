@@ -128,7 +128,9 @@ def restore(desktop_only, openvino, source):
         raise ValueError("Workspace manifest does not match this checkout")
     for asset in metadata["assets"]:
         group, name = asset["group"], asset["name"]
-        if group == "openvino" and not openvino or desktop_only and group not in {"desktop", "openvino"}:
+        if group == "openvino" and not openvino:
+            continue
+        if desktop_only and group not in {"desktop", "mvtec-ad", "openvino"}:
             continue
         archive = (source or STATE) / name
         if not source and (not archive.exists() or archive.stat().st_size != asset["size"]):
