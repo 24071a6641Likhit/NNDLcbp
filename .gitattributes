@@ -1,0 +1,2 @@
+# Cache and checkpoint keys hash the original source bytes.
+*.py -text

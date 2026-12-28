@@ -1,0 +1,106 @@
+@import "@fontsource-variable/geist";
+:root {
+  font:
+    14px "Geist Variable",
+    sans-serif;
+  color: #f3f3f1;
+  background: #101110;
+  --line: #363636;
+  --accent: #ededed;
+  --soft: #aaa;
+  --panel: #1b1b1b;
+  color-scheme: dark;
+  accent-color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+  border-radius: 0;
+  scrollbar-color: #555651 #171817;
+  scrollbar-width: thin;
+}
+body,
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  background: none;
+  color: #c5c6c2;
+  padding: 0 9px;
+  min-height: 32px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  background: #30312e;
+  color: white;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+input,
+select,
+textarea {
+  background: #121312;
+  border: 1px solid var(--line);
+  padding: 10px;
+  width: 100%;
+}
+h1 {
+  font-size: 25px;
+  font-weight: 580;
+  letter-spacing: -0.85px;
+  margin-right: auto;
+}
+h2,
+h3 {
+  font-weight: 560;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  letter-spacing: -0.25px;
+}
+h3 {
+  font-size: 14px;
+}
+p {
+  line-height: 1.55;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+::selection {
+  background: #555;
+  color: white;
+}
+
+

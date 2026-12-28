@@ -1,0 +1,26 @@
+# Runtime dependencies for InspectAI desktop backend (Python 3.11, OpenVINO runtime only — no PyTorch/CUDA)
+# Pins match verified versions from .venv-app where applicable.
+
+# Backend API & DB
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings
+python-multipart==0.0.37
+httpx==0.29.0
+sqlalchemy==2.1.10
+alembic==1.20.1
+aiosqlite
+
+# Inference & image processing (single OpenCV distribution: headless)
+openvino==2026.5.1
+numpy==2.4.6
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+scipy==1.17.1
+
+# Reporting & utilities
+reportlab==5.2.0
+openpyxl
+psutil==7.2.2
+platformdirs==4.16.0

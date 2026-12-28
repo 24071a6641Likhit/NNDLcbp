@@ -1,0 +1,7 @@
+AD-Copilot https://github.com/jam-cc/AD-Copilot.git caf978a90abbc99095d62cfb6043ac31fa4163d0
+anomalib https://github.com/open-edge-platform/anomalib.git 8cd7efd5ce2b3d7941aea6583cf6fc6be8aa9664
+Dinomaly https://github.com/guojiajeremy/Dinomaly.git 1f252be03a918789b19848f0ca37166e7c28dada
+Dinomaly2 https://github.com/guojiajeremy/Dinomaly2.git d03187ac76e167e81d4711dc0c4ae3bb0c8f5c17
+spot-diff https://github.com/amazon-science/spot-diff.git 2a692ab575001cbde74d402d897a7286086c6199
+SuperSimpleNet https://github.com/blaz-r/SuperSimpleNet.git 5efb1170899ea7afca176f93a4835dd4d29008a2
+UniADet https://github.com/gaobb/UniADet.git 45272f0e65ba4e27f4921cd4c9819c40dd8e5aa4

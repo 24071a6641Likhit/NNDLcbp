@@ -1,0 +1,55 @@
+.venv*/
+datasets_raw/
+repos/
+weights/
+work/
+ov_cache/
+.workspace-restore/
+__pycache__/
+*.pyc
+
+# Python caches & packaging
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.spec
+
+# Node / Frontend
+node_modules/
+apps/desktop/dist/
+apps/desktop/dist-ssr/
+playwright-report/
+test-results/
+coverage/
+
+# Rust / Tauri
+target/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/schemas/
+
+# Local databases & artifacts
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Generated installers & binaries
+*.msi
+*.nsis
+*.exe
+
+# Local secrets & environment files
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.log
