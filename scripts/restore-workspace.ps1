@@ -3,7 +3,8 @@ param(
     [switch]$DesktopOnly,
     [switch]$AssetsOnly,
     [switch]$OpenVinoCache,
-    [string]$Source
+    [string]$Source,
+    [string]$DriveFolder
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,10 +16,13 @@ function Invoke-Checked {
     if ($LASTEXITCODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE" }
 }
 
-$assetArgs = @((Join-Path $PSScriptRoot 'workspace_assets.py'), 'restore')
+if ($Source -and $DriveFolder) { throw 'Specify either -DriveFolder or -Source.' }
+$action = if ($DriveFolder) { 'restore-folder' } else { 'restore' }
+$assetArgs = @((Join-Path $PSScriptRoot 'workspace_assets.py'), $action)
 if ($DesktopOnly) { $assetArgs += '--desktop-only' }
 if ($OpenVinoCache) { $assetArgs += '--openvino' }
 if ($Source) { $assetArgs += @('--source', (Resolve-Path -LiteralPath $Source).Path) }
+if ($DriveFolder) { $assetArgs += @('--source', (Resolve-Path -LiteralPath $DriveFolder).Path) }
 
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     throw 'Install uv first, then run this command again. See README.md for prerequisites.'

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -27,6 +28,7 @@ GROUPS = {
     "openvino": ["ov_cache"],
 }
 EXCLUDED_SUFFIXES = {".tmp", ".log", ".db", ".sqlite", ".sqlite3", ".pem", ".key"}
+SNAPSHOT_ROOTS = {"work", "weights", "datasets_raw", "ov_cache"}
 
 
 def digest(path):
@@ -143,9 +145,83 @@ def restore(desktop_only, openvino, source):
         install_archive(archive)
 
 
+def revision():
+    return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+
+
+def prepare_folder(destination):
+    if destination.exists() or ROOT in destination.parents and STATE not in destination.parents:
+        raise ValueError(f"Use a new folder outside the project or under {STATE}: {destination}")
+    commit = revision()
+    destination.mkdir(parents=True)
+    entries = []
+    seen = set()
+    for group, roots in GROUPS.items():
+        print(f"Copying {group}", flush=True)
+        for path in group_files(roots, seen):
+            relative = path.relative_to(ROOT)
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            before = path.stat()
+            shutil.copy2(path, target)
+            checksum = digest(target)
+            after = path.stat()
+            if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+                raise RuntimeError(f"Source changed during snapshot: {path}")
+            entries.append(dict(path=relative.as_posix(), group=group, size=before.st_size, sha256=checksum))
+    shutil.copy2(ROOT / "docs/workspace-data.md", destination / "DATASET-NOTICES.md")
+    metadata = {"format": 1, "commit": commit, "files": entries}
+    manifest = destination / "drive-manifest.json"
+    pending = manifest.with_suffix(".tmp")
+    pending.write_text(json.dumps(metadata, separators=(",", ":")) + "\n", encoding="utf-8")
+    pending.replace(manifest)
+    print(f"Ready: {destination} ({len(entries):,} files, {sum(item['size'] for item in entries):,} bytes)")
+
+
+def restore_folder(source, desktop_only, openvino):
+    metadata = json.loads((source / "drive-manifest.json").read_text(encoding="utf-8"))
+    if metadata["format"] != 1 or not metadata["files"]:
+        raise ValueError("Unsupported or empty Drive snapshot manifest")
+    if revision() != metadata["commit"]:
+        raise ValueError(f"Check out snapshot commit {metadata['commit']} before restoring")
+    count = 0
+    for entry in metadata["files"]:
+        group = entry["group"]
+        if group == "openvino" and not openvino:
+            continue
+        if desktop_only and group not in {"desktop", "mvtec-ad", "openvino"}:
+            continue
+        relative = Path(entry["path"])
+        if (not relative.parts or relative.anchor or ".." in relative.parts
+                or relative.parts[0] not in SNAPSHOT_ROOTS or any(":" in part for part in relative.parts)):
+            raise ValueError(f"Invalid snapshot path: {relative}")
+        original = source / relative
+        target = ROOT / relative
+        if not target.resolve().is_relative_to(ROOT):
+            raise ValueError(f"Snapshot target leaves the checkout: {target}")
+        if target.exists():
+            if target.stat().st_size != entry["size"] or digest(target) != entry["sha256"]:
+                raise FileExistsError(f"Existing file differs from snapshot: {target}")
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as file:
+                staged = Path(file.name)
+            try:
+                shutil.copy2(original, staged)
+                if staged.stat().st_size != entry["size"] or digest(staged) != entry["sha256"]:
+                    raise ValueError(f"Drive file failed checksum verification: {original}")
+                if target.exists():
+                    raise FileExistsError(target)
+                staged.rename(target)
+            finally:
+                staged.unlink(missing_ok=True)
+        count += 1
+    print(f"Verified {count:,} workspace files")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["pack", "restore"])
+    parser.add_argument("action", choices=["pack", "restore", "prepare-folder", "restore-folder"])
     parser.add_argument("--upload", action="store_true")
     parser.add_argument("--desktop-only", action="store_true")
     parser.add_argument("--openvino", action="store_true")
@@ -153,5 +229,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.action == "pack":
         pack(args.upload)
+    elif args.action in {"prepare-folder", "restore-folder"}:
+        if not args.source:
+            parser.error("folder actions require --source PATH")
+        source = args.source.resolve()
+        if args.action == "prepare-folder":
+            prepare_folder(source)
+        else:
+            restore_folder(source, args.desktop_only, args.openvino)
     else:
         restore(args.desktop_only, args.openvino, args.source)
